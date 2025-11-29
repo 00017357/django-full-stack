@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Dashboard</h1>
+
+{% if low_stock_count > 0 %}
+<div class="alert alert-danger d-flex justify-content-between align-items-center">
+    <div>
+        <strong>Warning:</strong> {{ low_stock_count }} product{{ low_stock_count|pluralize }} are low on stock.
+    </div>
+    <a href="#low-stock-table" class="btn btn-light btn-sm">View</a>
+</div>
+{% endif %}
+
+<div class="row g-3">
+
+    <!-- Products -->
+    <div class="col-md-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title d-flex justify-content-between align-items-center">
+                    Products
+                    {% if low_stock_count > 0 %}
+                    <span class="badge bg-danger">{{ low_stock_count }} low</span>
+                    {% endif %}
+                </h5>
+                <p class="card-text text-secondary">{{ product_count }} items</p>
+                <a href="{% url 'products' %}" class="btn btn-primary btn-sm">Manage Products</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customers -->
+    <div class="col-md-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">Customers</h5>
+                <p class="card-text text-secondary">{{ customer_count }} customers</p>
+                <a href="{% url 'customers' %}" class="btn btn-primary btn-sm">Manage Customers</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Orders -->
+    <div class="col-md-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">Orders</h5>
+                <p class="card-text text-secondary">{{ order_count }} orders</p>
+                <a href="{% url 'orders' %}" class="btn btn-primary btn-sm">Manage Orders</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sales -->
+    <div class="col-md-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">Sales</h5>
+                <p class="card-text text-secondary">{{ sale_count }} sales</p>
+                <a href="{% url 'sales' %}" class="btn btn-primary btn-sm">Manage Sales</a>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<h3 class="mt-5 mb-3">Monthly Sales Overview</h3>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <canvas id="salesChart" height="100"></canvas>
+    </div>
+</div>
+
+<h3 class="mt-5 mb-3">Monthly Orders Overview</h3>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <canvas id="ordersChart" height="100"></canvas>
+    </div>
+</div>
+
+{% if low_stock_count > 0 %}
+<h3 id="low-stock-table" class="mt-5">Low Stock Products</h3>
+
+<div class="card shadow-sm mt-3">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-danger">
+            <tr>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Stock</th>
+                <th>Updated</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for product in low_stock_products %}
+            <tr>
+                <td>{{ product.name }}</td>
+                <td>{{ product.category }}</td>
+                <td class="fw-bold text-danger">{{ product.quantity }}</td>
+                <td>{{ product.created_at|date:"Y-m-d" }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<script>
+    const ctx = document.getElementById('salesChart').getContext('2d');
+
+    const salesChart = new Chart(ctx, {
+        type: 'line',  // or 'bar'
+        data: {
+            labels: {{ months|safe }},
+            datasets: [{
+                label: 'Total Sales ($)',
+                data: {{ totals|safe }},
+                borderWidth: 3,
+                tension: 0.3,
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+        const ordersCtx = document.getElementById('ordersChart').getContext('2d');
+
+    const ordersChart = new Chart(ordersCtx, {
+        type: 'bar',  // bar chart looks great for counts
+        data: {
+            labels: {{ order_months|safe }},
+            datasets: [{
+                label: 'Number of Orders',
+                data: {{ order_counts|safe }},
+                borderWidth: 1,
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+</script>
+
+
+{% endblock %}

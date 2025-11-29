@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Delete Sale{% endblock %}
+{% block content %}
+
+<h1 class="h4 mb-3">Delete Sale</h1>
+
+<div class="alert alert-warning">
+  Are you sure you want to delete the sale of
+  <strong>{{ object.product.name }}</strong> ({{ object.quantity }})?
+</div>
+
+<form method="post">
+  {% csrf_token %}
+  <button class="btn btn-danger">Yes, delete</button>
+  <a href="{% url 'sales' %}" class="btn btn-outline-secondary">Cancel</a>
+</form>
+
+{% endblock %}

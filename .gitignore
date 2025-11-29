@@ -1,0 +1,31 @@
+# Django-specific files
+*.log
+*.pot
+*.pyc
+__pycache__/
+local_settings.py
+db.sqlite3
+media/ # User-uploaded files (optional, depends on deployment strategy)
+static/ # Collected static files (optional, depends on deployment strategy)
+
+# Virtual Environment
+.env
+venv/
+env/
+
+# IDE-specific files (e.g., PyCharm)
+.idea/
+.vscode/
+
+# Operating System files
+.DS_Store
+Thumbs.db
+
+# Test/Coverage files
+.coverage
+.tox/
+.eggs/
+
+# Other temporary/generated files
+*.swp
+*~
